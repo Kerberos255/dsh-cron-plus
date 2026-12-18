@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import fsp from 'node:fs/promises'
 import path from 'node:path'
 
-const VERSION = '0.2.10'
+const VERSION = '0.2.11'
 const TAG = '[cron-plus]'
 
 /**
@@ -129,7 +129,7 @@ async function readArchivedSessions(workspaceJson) {
  *
  * 异步 + 有界并发，避免 1000+ 文件同步 IO 阻塞事件循环。
  */
-async function scanProjcacheTitles(projcacheDir) {
+async function scanProjcacheTitles(projcacheDir, wantedIds) {
   const map = new Map()
   let names
   try {
@@ -140,7 +140,7 @@ async function scanProjcacheTitles(projcacheDir) {
     throw err
   }
 
-  const files = names.filter((n) => n.endsWith('.json'))
+  const files = names.filter((n) => n.endsWith('.json') && (!wantedIds || wantedIds.has(n.slice(0, -'.json'.length))))
   let cursor = 0
 
   async function worker() {
@@ -378,7 +378,7 @@ function isDefiniteInputError(err) {
   const code = err.code
   if (typeof code !== 'string') return false
   if (code.startsWith('cronplus_')) return true
-  if (code === 'invalid_prompt' || code === 'invalid_rule' || code === 'subagent_session') return true
+  if (['invalid_prompt', 'invalid_rule', 'subagent_session', 'time_out_of_range', 'invalid_time_zone', 'not_future', 'frequency_too_high'].includes(code)) return true
   // 仅 schedule/input-invalid 明确属于写入前的校验失败；
   // schedule/unknown-state 等包装可能发生在持久写入后，不能当作确定失败。
   if (code === 'schedule/input-invalid') return true
@@ -920,6 +920,10 @@ export default class CronPlus {
             }
           } catch (err) {
             const msg = errText(err)
+            if (err?.code === 'schedule/target-archived' || err?.code === 'schedule/input-invalid') {
+              log(`run refused: ${msg}`)
+              return { ...base, result: 'failed', retryable: false, message: msg }
+            }
             // run 是「投递」操作：不确定时同样不能重试
             log(`run uncertain: ${msg}`)
             return { ...base, result: 'unknown', retryable: false, message: msg }
@@ -1077,8 +1081,9 @@ export default class CronPlus {
               }
               const records = await sessionQuery.filterSessions(filters)
 
-              // 从 projcache 补标题（异步 + 有界并发）
-              const titles = await scanProjcacheTitles(projcacheDir)
+              // 只读候选会话的 projcache 文件补标题（异步 + 有界并发）
+              const candidateIds = new Set((records ?? []).map((r) => String(r.header.id)))
+              const titles = await scanProjcacheTitles(projcacheDir, candidateIds)
 
               const merged = []
               for (const r of records ?? []) {

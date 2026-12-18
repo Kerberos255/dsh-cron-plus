@@ -1,6 +1,6 @@
 {
   "name": "dsh-cron-plus",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "type": "module",
   "description": "Native DSH Schedule companion tools for existing sessions, rebind and manual run",
   "license": "MIT",
@@ -17,7 +17,7 @@
     "LICENSE"
   ],
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": ">=0.2.1"
+    "@deepseek-ai/dsh-tools": ">=0.3.0-rc.4"
   },
   "dsh": {
     "bundle": {
@@ -30,9 +30,12 @@
   ],
   "engines": {
     "node": ">=24",
-    "dsh": ">=0.2.0-rc.2"
+    "dsh": ">=0.3.0-rc.4"
   },
   "scripts": {
     "test": "node --test test/cronplus.test.mjs"
+  },
+  "dshCompatibility": {
+    "testedRuntime": "0.3.0-rc.4"
   }
 }
