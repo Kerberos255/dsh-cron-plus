@@ -25,7 +25,7 @@
 
 ## 安装
 
-需要 DSH 0.2.2 系列宿主，包含 `schedule`、`sessionQuery`、`dshHomePath` 等服务。将插件作为包加入 DSH Profile 的 `bundles`，并在**需要使用工具的 Agent 预设**中挂载 `dsh-cron-plus`。只加入 Profile 的 bundle，不加入 Agent 预设，工具可能不可见。
+需要 DSH 0.3.0-rc.4 或更新兼容版本（见 `package.json` 的 `engines`），包含 `schedule`、`sessionQuery`、`dshHomePath` 等服务。将插件作为包加入 DSH Profile 的 `bundles`，并在**需要使用工具的 Agent 预设**中挂载 `dsh-cron-plus`。只加入 Profile 的 bundle，不加入 Agent 预设，工具可能不可见。
 
 插件通过宿主 `dshHomePath` 发现数据目录；也可用 `DSH_HOME` 环境变量覆盖。可选设置 `CRONPLUS_LOG` 为指定日志文件的完整路径；未设置时不额外写入独立日志。
 

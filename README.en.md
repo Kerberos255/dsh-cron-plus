@@ -25,7 +25,7 @@ DSH's original `schedule_*` tools remain unchanged.
 
 ## Installation
 
-Requires a compatible DSH host with `schedule`, `sessionQuery` and `dshHomePath` services. Add the package to the Profile's bundles **and** mount `dsh-cron-plus` in the Agent preset that should receive these tools.
+Requires DSH 0.3.0-rc.4 or a compatible newer host (see `engines` in `package.json`) with `schedule`, `sessionQuery` and `dshHomePath` services. Add the package to the Profile's bundles **and** mount `dsh-cron-plus` in the Agent preset that should receive these tools.
 
 The plugin resolves its data root from DSH's `dshHomePath` service. `DSH_HOME` can override it. Set `CRONPLUS_LOG` to an absolute log-file path to enable an optional separate log.
 
